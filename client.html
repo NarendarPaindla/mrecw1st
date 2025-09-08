@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order & Delivery Tracking</title>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2/dist/stomp.min.js"></script>
+</head>
+<body>
+  <h1>Real-Time Order and Delivery Updates</h1>
+  <div id="orders"></div>
+  <div id="deliveries"></div>
+  <script>
+    const socket = new SockJS('http://localhost:8080/ws');
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function(frame) {
+      console.log('Connected: ' + frame);
+
+      // Subscribe to order updates
+      stompClient.subscribe('/topic/orders', function(message) {
+        const order = JSON.parse(message.body);
+        document.getElementById("orders").innerHTML += `<p>Order Update: ${JSON.stringify(order)}</p>`;
+      });
+
+      // Subscribe to delivery updates
+      stompClient.subscribe('/topic/deliveries', function(message) {
+        const delivery = JSON.parse(message.body);
+        document.getElementById("deliveries").innerHTML += `<p>Delivery Update: ${JSON.stringify(delivery)}</p>`;
+      });
+    });
+  </script>
+</body>
+</html>
